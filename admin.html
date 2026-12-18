@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অ্যাডমিন | Shuvojit Store</title>
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="icon" type="image/png" href="https://api.iconify.design/ph:storefront-fill.svg?color=%23c9a227">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+  <link rel="stylesheet" href="css/admin.css">
+
+  <!-- ============================================================
+       FIREBASE SDK — used only for Admin login (email/password).
+       No product data is stored in Firebase — only your admin
+       credentials live there. Product data lives in products.json
+       in this GitHub repo.
+       ============================================================ -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__brand">
+        <i data-lucide="store" class="navbar__brand-icon"></i>
+        <span>Shuvojit&nbsp;Store</span>
+      </a>
+      <nav class="navbar__links" id="navLinks">
+        <a href="index.html#apps">অ্যাপসমূহ</a>
+        <a href="index.html#contact">যোগাযোগ</a>
+      </nav>
+      <div class="navbar__actions">
+        <button class="icon-btn" id="darkModeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <i data-lucide="moon"></i>
+        </button>
+        <button class="icon-btn navbar__burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+         LOGIN VIEW
+         ============================================================ -->
+    <div class="admin-shell" id="loginView">
+      <div class="admin-card">
+        <h1 class="admin-login__title">অ্যাডমিন লগইন</h1>
+        <p class="admin-login__subtitle">অ্যাপ যোগ, এডিট বা মুছতে লগইন করুন।</p>
+
+        <form id="loginForm">
+          <div class="admin-field">
+            <label for="adminEmail">ইমেইল</label>
+            <input type="email" id="adminEmail" required autocomplete="username">
+          </div>
+          <div class="admin-field">
+            <label for="adminPassword">পাসওয়ার্ড</label>
+            <input type="password" id="adminPassword" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn--primary btn--block" id="loginBtn">
+            <i data-lucide="log-in"></i> লগইন
+          </button>
+          <div class="admin-status" id="loginStatus"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ADMIN PANEL VIEW (shown after successful login)
+         ============================================================ -->
+    <div class="admin-shell admin-shell--wide hidden" id="panelView">
+
+      <div class="admin-topbar">
+        <h1>অ্যাপ ম্যানেজ করুন</h1>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span class="admin-topbar__user" id="loggedInAs"></span>
+          <button class="btn btn--ghost btn--sm" id="logoutBtn"><i data-lucide="log-out"></i> লগআউট</button>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           GITHUB TOKEN — entered fresh each session, never stored in
+           the repo or sent anywhere except GitHub's own API.
+           ============================================================ -->
+      <div class="token-banner">
+        <i data-lucide="key-round"></i>
+        <span class="token-banner__text">
+          সেভ করতে GitHub টোকেন দিন।
+          <a href="README.md" style="color:var(--accent-gold-bright);">কীভাবে বানাবেন →</a>
+        </span>
+        <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        <button class="btn btn--ghost btn--sm" id="saveTokenBtn">এই সেশনের জন্য রাখুন</button>
+      </div>
+
+      <!-- ============================================================
+           ADD / EDIT PRODUCT FORM
+           ============================================================ -->
+      <div class="admin-card admin-product-form">
+        <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 20px;" id="formHeading">নতুন অ্যাপ যোগ করুন</h2>
+
+        <form id="productForm">
+          <input type="hidden" id="productId">
+          <div class="admin-product-form__grid">
+            <div class="admin-field"><label for="pName">অ্যাপের নাম <span class="req">*</span></label><input type="text" id="pName" required></div>
+            <div class="admin-field"><label for="pCategory">ক্যাটাগরি</label><input type="text" id="pCategory" list="cats" placeholder="ক্যাটাগরি বাছুন বা লিখুন"><datalist id="cats"><option value="Android Apps"><option value="PC Software"><option value="Games"><option value="AI Tools"><option value="Utilities"></datalist></div>
+            <div class="admin-field admin-field--full"><label for="pShort">এক লাইনের পরিচয়</label><input type="text" id="pShort" maxlength="90"></div>
+            <div class="admin-field"><label for="pVersion">ভার্সন</label><input type="text" id="pVersion" placeholder="1.0"></div>
+            <div class="admin-field"><label for="pSize">সাইজ (ফাঁকা রাখলে ফাইল থেকে নেবে)</label><input type="text" id="pSize" placeholder="12 MB"></div>
+            <div class="admin-field"><label for="pIconFile">আইকন ছবি আপলোড</label><input type="file" id="pIconFile" accept="image/*"></div>
+            <div class="admin-field"><label for="pIcon">অথবা আইকনের লিংক</label><input type="text" id="pIcon" placeholder="https://..."></div>
+            <div class="admin-field"><label for="pApkFile">অ্যাপ ফাইল আপলোড (APK, ৫০ MB-এর কম)</label><input type="file" id="pApkFile"></div>
+            <div class="admin-field"><label for="pDownload">অথবা ডাউনলোড লিংক (Play Store, Drive ইত্যাদি)</label><input type="text" id="pDownload" placeholder="https://..."></div>
+            <div class="admin-field admin-field--full"><label for="pShots">স্ক্রিনশট (একাধিক বাছাই করা যাবে)</label><input type="file" id="pShots" accept="image/*" multiple></div>
+            <div class="admin-field admin-field--full"><label for="pDescription">বিস্তারিত বিবরণ</label><textarea id="pDescription" rows="4"></textarea></div>
+            <div class="admin-field admin-field--full"><label for="pFeatures">ফিচার (প্রতি লাইনে একটি)</label><textarea id="pFeatures" rows="3"></textarea></div>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top: 8px;">
+            <button type="submit" class="btn btn--primary" id="saveProductBtn">
+              <i data-lucide="save"></i> <span id="saveProductBtnLabel">অ্যাপ যোগ করুন</span>
+            </button>
+            <button type="button" class="btn btn--ghost hidden" id="cancelEditBtn">বাতিল</button>
+          </div>
+
+          <div class="admin-status" id="productFormStatus"></div>
+        </form>
+      </div>
+
+      <!-- ============================================================
+           EXISTING PRODUCTS LIST
+           ============================================================ -->
+      <div class="admin-card">
+        <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 20px;">আপনার অ্যাপসমূহ</h2>
+        <div class="admin-list" id="adminProductList">
+          <p style="color:var(--text-muted);">লোড হচ্ছে…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom">
+      <p>&copy; <span id="footerYear"></span> Shuvojit Store — অ্যাডমিন.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

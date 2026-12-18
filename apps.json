@@ -1,0 +1,4 @@
+[
+  {"id":"sample-app-1","name":"নমুনা অ্যাপ ১","icon":"","category":"Android Apps","short":"এখানে অ্যাপের এক লাইনের পরিচয় লিখুন।","description":"এখানে অ্যাপটি কী কাজ করে, কাদের জন্য এবং কেন ব্যবহার করবেন, তা বিস্তারিত লিখুন।","features":["প্রথম সুবিধা","দ্বিতীয় সুবিধা","তৃতীয় সুবিধা"],"version":"1.0","size":"12 MB","updated":"2026-12-18","downloadUrl":"#","screenshots":[]},
+  {"id":"sample-app-2","name":"নমুনা অ্যাপ ২","icon":"","category":"Utilities","short":"দ্বিতীয় অ্যাপের সংক্ষিপ্ত বিবরণ।","description":"অ্যাপ সম্পর্কে বিস্তারিত বিবরণ এখানে যাবে।","features":["সহজ ব্যবহার","দ্রুত কাজ"],"version":"1.2","size":"8 MB","updated":"2026-12-18","downloadUrl":"#","screenshots":[]}
+]
